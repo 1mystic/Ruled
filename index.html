@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ruled Studio — Handwriting, 2D Math &amp; Diagram Notes</title>
+    <meta name="description" content="Ruled Studio — offline declarative sketchnote, 2D math and engineering diagram compiler for handwritten notes, diagrams and PDFs.">
+    <meta name="author" content="Ruled Studio">
+    <meta name="theme-color" content="#121212">
+    <meta name="apple-mobile-web-app-title" content="Ruled">
+    <meta name="application-name" content="Ruled">
+    <!-- Apply the saved (or system) theme before first paint to avoid a flash. -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem('ruled:theme');
+                if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', t);
+            } catch (e) { document.documentElement.setAttribute('data-theme', 'dark'); }
+        })();
+    </script>
+    <meta property="og:title" content="Ruled — Write the idea. Rule the notes.">
+    <meta property="og:description" content="Ruled Studio: offline declarative sketchnote, 2D math and engineering diagram compiler. Handwritten notes, diagrams and PDFs in the browser.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://1mystic.github.io/Ruled/">
+    <meta property="og:image" content="https://1mystic.github.io/Ruled/docs/showcase/hero.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="canonical" href="https://1mystic.github.io/Ruled/">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" type="image/svg+xml" href="assets/brand/ruled-mark.svg">
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter_v20_UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="assets/fonts/caveat_v23_Wnz6HAc5bAfYB2Q7ZjYY.woff2" crossorigin>
+    <!-- Handwriting + UI fonts, self-hosted (see assets/fonts/NOTICE.md) -->
+    <link rel="stylesheet" href="assets/styles/fonts.css">
+    <link rel="stylesheet" href="assets/styles/design-system.css">
+    <link rel="stylesheet" href="assets/styles/app.css">
+    <!-- Rough.js for hand-sketched geometric primitives (vendored, MIT, see assets/vendor/rough.LICENSE) -->
+    <script src="assets/vendor/rough.js" defer></script>
+</head>
+<body>
+<!-- Icon sprite: paths from Lucide (https://lucide.dev), ISC licence. Use: <svg class="rd-icon" aria-hidden="true"><use href="#i-name"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-maximize-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+  <symbol id="i-scan-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-file-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-image-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-upload-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></symbol>
+  <symbol id="i-panel-left-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 9-3 3 3 3"/></symbol>
+  <symbol id="i-panel-left-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></symbol>
+  <symbol id="i-panel-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/></symbol>
+  <symbol id="i-panel-right-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m8 9 3 3-3 3"/></symbol>
+  <symbol id="i-panel-right-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/><path d="m10 15-3-3 3-3"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+  <symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-layout-template" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></symbol>
+  <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-loader-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
+
+    <!-- Preload Handwriting Fonts -->
+    <div class="font-preload" aria-hidden="true">
+        <span style="font-family: 'Caveat'">preload</span>
+        <span style="font-family: 'Kalam'">preload</span>
+        <span style="font-family: 'Indie Flower'">preload</span>
+        <span style="font-family: 'Patrick Hand'">preload</span>
+        <span style="font-family: 'Shadows Into Light'">preload</span>
+    </div>
+
+    <div class="rd-app">
+
+    <header class="rd-header">
+        <a class="rd-brand" href="./" aria-label="Ruled Studio home">
+            <svg class="rd-brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="6" stroke="currentColor" stroke-width="1.75"/><path d="M8 10h11M8 15h11" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M7 4v16" stroke="var(--accent)" stroke-width="1.75" stroke-linecap="round"/></svg>
+            <h1 class="rd-brand-name">Ruled</h1>
+            <span class="rd-brand-sub rd-hide-sm">studio</span>
+        </a>
+
+        <!-- Templates menu -->
+        <div class="rd-menu" data-menu="templates">
+            <button type="button" class="rd-btn rd-btn--ghost" data-action="menu" data-arg="templates" aria-haspopup="menu" aria-expanded="false" aria-label="Templates">
+                <svg class="rd-icon" aria-hidden="true"><use href="#i-layout-template"/></svg><span class="rd-hide-sm">Templates</span><svg class="rd-icon rd-icon--sm rd-hide-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="rd-menu-list" role="menu" aria-label="Templates">
+                <div class="rd-menu-label" role="presentation">Scientific notes</div>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="sci_orgchem"><span class="rd-marker rd-marker--square"></span>Organic Reaction Mechanisms</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="sci_quantum"><span class="rd-marker rd-marker--circle"></span>Quantum: Particle in a Box</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="sci_molbio"><span class="rd-marker rd-marker--diamond"></span>Molecular Biology: Gene to Protein</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="sci_ml_nn"><span class="rd-marker rd-marker--triangle"></span>Neural Network Math</button>
+                <div class="rd-menu-label" role="presentation">College notes</div>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="col_linalg"><span class="rd-marker rd-marker--square"></span>Linear Algebra Lecture</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="col_dsa"><span class="rd-marker rd-marker--circle"></span>Data Structures and Algorithms</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="col_macro"><span class="rd-marker rd-marker--diamond"></span>Macroeconomics</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="col_thermo"><span class="rd-marker rd-marker--triangle"></span>Engineering Thermodynamics</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="col_stats"><span class="rd-marker rd-marker--square"></span>Statistics: Inference</button>
+                <div class="rd-menu-label" role="presentation">Rough notes</div>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="rough_brainstorm"><span class="rd-marker rd-marker--circle"></span>Brainstorm Scratchpad</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="rough_cram"><span class="rd-marker rd-marker--diamond"></span>Exam Cram Sheet</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="rough_lab"><span class="rd-marker rd-marker--triangle"></span>Lab Notebook</button>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="preset" data-arg="rough_project"><span class="rd-marker rd-marker--square"></span>Project Planning</button>
+            </div>
+        </div>
+
+        <div class="rd-header-spacer"></div>
+
+        <!-- Import menu -->
+        <div class="rd-menu rd-menu--end" data-menu="import">
+            <button type="button" class="rd-btn rd-btn--ghost" data-action="menu" data-arg="import" aria-haspopup="menu" aria-expanded="false" aria-label="Import">
+                <svg class="rd-icon" aria-hidden="true"><use href="#i-upload"/></svg><span class="rd-hide-sm">Import</span><svg class="rd-icon rd-icon--sm rd-hide-sm" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+            </button>
+            <div class="rd-menu-list" role="menu" aria-label="Import">
+                <label class="rd-menu-item" role="menuitem" tabindex="-1" for="notesFileUpload" title="Load your own .txt notes file into the editor">
+                    <svg class="rd-icon" aria-hidden="true"><use href="#i-folder-open"/></svg><span>Load .txt file</span>
+                    <input type="file" id="notesFileUpload" class="sr-only" accept=".txt,text/plain,text/markdown">
+                </label>
+                <button type="button" role="menuitem" class="rd-menu-item" data-action="modal" data-arg="vlmModal">
+                    <svg class="rd-icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span>Image Tracer</span><span class="rd-badge" style="margin-left:auto">Offline</span>
+                </button>
+            </div>
+        </div>
+
+        <button type="button" id="inspectBtn" class="rd-btn rd-btn--ghost" data-action="inspect" aria-pressed="false" data-tip="Highlight each glyph's unique variation" data-tip-align="end">
+            <svg class="rd-icon" aria-hidden="true"><use href="#i-scan-eye"/></svg><span class="rd-hide-sm">Inspect</span>
+        </button>
+
+        <button type="button" id="themeToggle" class="rd-btn rd-btn--ghost rd-btn--icon rd-theme-toggle" data-action="toggleTheme" aria-label="Switch to light theme" aria-pressed="false" data-tip="Toggle light / dark (Shift+T)" data-tip-align="end">
+            <svg class="rd-icon rd-theme-icon--dark" aria-hidden="true"><use href="#i-sun"/></svg>
+            <svg class="rd-icon rd-theme-icon--light" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+
+        <button type="button" class="rd-btn rd-btn--ghost rd-btn--icon rd-hide-sm" data-action="showShortcuts" aria-label="Keyboard shortcuts" data-tip="Shortcuts (?)" data-tip-align="end">
+            <svg class="rd-icon" aria-hidden="true"><use href="#i-keyboard"/></svg>
+        </button>
+
+        <!-- Export split button -->
+        <div class="rd-btn-group">
+            <button type="button" class="rd-btn rd-btn--primary" data-action="exportPdf" aria-label="Export PDF">
+                <svg class="rd-icon" aria-hidden="true"><use href="#i-file-down"/></svg><span class="rd-hide-xs">Export<span class="rd-hide-sm"> PDF</span></span>
+            </button>
+            <div class="rd-menu rd-menu--end" data-menu="export">
+                <button type="button" class="rd-btn rd-btn--primary rd-btn--icon" data-action="menu" data-arg="export" aria-haspopup="menu" aria-expanded="false" aria-label="More export options">
+                    <svg class="rd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="rd-menu-list" role="menu" aria-label="Export options">
+                    <button type="button" role="menuitem" class="rd-menu-item" data-action="exportPng"><svg class="rd-icon" aria-hidden="true"><use href="#i-image"/></svg><span>Export PNG</span></button>
+                    <button type="button" role="menuitem" class="rd-menu-item" data-action="downloadTxt"><svg class="rd-icon" aria-hidden="true"><use href="#i-download"/></svg><span>Download .txt</span></button>
+                    <div class="rd-menu-sep" role="separator"></div>
+                    <button type="button" role="menuitem" class="rd-menu-item" data-action="copyMarkup"><svg class="rd-icon" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy markup</span></button>
+                    <button type="button" role="menuitem" class="rd-menu-item" data-action="shareLink"><svg class="rd-icon" aria-hidden="true"><use href="#i-link"/></svg><span>Copy share link</span></button>
+                    <div class="rd-menu-sep" role="separator"></div>
+                    <button type="button" role="menuitem" class="rd-menu-item" data-action="printPages"><svg class="rd-icon" aria-hidden="true"><use href="#i-printer"/></svg><span>Print</span></button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Responsive View Switcher Bar (< 1024px) -->
+    <nav class="lg:hidden rd-tabs" aria-label="Workspace view">
+        <button type="button" data-action="mobileTab" data-arg="editor" class="rd-tab border-transparent text-slate-300">Editor</button>
+        <button type="button" data-action="mobileTab" data-arg="preview" class="rd-tab border-indigo-500 text-indigo-400 is-active">Pages</button>
+        <button type="button" data-action="mobileTab" data-arg="controls" class="rd-tab border-transparent text-slate-300">Style</button>
+    </nav>
+
+    <main class="rd-main">
+
+        <!-- EDITOR PANEL -->
+        <section id="panelEditor" class="rd-panel is-blue mobile-hidden" aria-label="Markup editor">
+            <div class="rd-panel-header">
+                <div class="rd-panel-head-top"><span class="rd-eyebrow">01 · Write</span><span class="rd-head-end"><button type="button" class="rd-btn rd-btn--ghost rd-btn--sm rd-btn--icon rd-panel-toggle rd-panel-toggle--close" data-panel-toggle="editor" data-panel-toggle-kind="close" aria-label="Collapse markup panel" aria-expanded="true" aria-controls="panelEditor" data-tip="Collapse markup panel (Ctrl/⌘+Alt+[)" data-tip-align="end"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-panel-left-close"/></svg></button></span></div>
+                <div class="rd-panel-head-main"><h2 class="rd-panel-title">Markup</h2></div>
+            </div>
+
+            <div class="rd-panel-body">
+                <!-- Notes library -->
+                <div class="rd-stack" style="gap:var(--sp-2)">
+                    <div class="rd-toolrow" style="flex-wrap:nowrap">
+                        <label for="notesSelect" class="sr-only">Notes library</label>
+                        <select id="notesSelect" class="rd-select">
+                            <option value="">Loading notes…</option>
+                        </select>
+                        <button type="button" id="reloadNoteBtn" class="rd-btn rd-btn--icon" aria-label="Reload the selected note from disk" data-tip="Reload note"><svg class="rd-icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+                        <button type="button" class="rd-btn rd-btn--icon" data-action="downloadSkill" aria-label="Download the Ruled AI agent skill" data-tip="AI Skill (.md)" data-tip-align="end"><svg class="rd-icon" aria-hidden="true"><use href="#i-sparkles"/></svg></button>
+                    </div>
+                    <div id="notesStatus" class="hidden rd-hint"></div>
+                </div>
+
+                <!-- Toolbar -->
+                <div class="rd-toolrow">
+                    <button type="button" class="rd-btn rd-btn--tint" data-action="openInsertPalette" data-tip="Search 40+ diagram &amp; block presets (Ctrl/⌘ K)" data-tip-align="start"><svg class="rd-icon" aria-hidden="true"><use href="#i-layout-grid"/></svg><span>Insert block</span></button>                </div>
+
+                <!-- Main markup editor -->
+                <div id="editorDropZone" class="rd-dropzone">
+                    <label for="docInput" class="sr-only">Document markup</label>
+                    <textarea id="docInput" class="rd-textarea" spellcheck="false" placeholder="Write prose, $$ 2D LaTeX equations $$, or [DIAGRAM: ...] blocks..."></textarea>
+                </div>
+
+                <!-- Image tracer -->
+                <details class="rd-accordion">
+                    <summary class="rd-accordion-summary">
+                        <span class="rd-accordion-title">Image tracer</span>
+                        <span class="rd-badge">Offline</span>
+                        <svg class="rd-icon rd-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="rd-accordion-body">
+                        <p class="rd-hint">Zhang-Suen 1px thinning and RDP simplification. Best with clean black line art on white paper; photos may need retrying.</p>
+                        <div class="rd-toolrow">
+                            <label for="diagramUpload" class="rd-btn rd-btn--sm"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-image-plus"/></svg><span>Upload diagram</span></label>
+                            <input type="file" id="diagramUpload" class="sr-only" accept="image/*">
+                        </div>
+                        <div id="uploadedDiagramStatus" class="hidden rd-notice" data-tone="ok">
+                            <span id="uploadedDiagramName">1px Skeleton extracted!</span>
+                            <button type="button" class="rd-btn rd-btn--sm rd-btn--tint" data-action="insertCustomImage">Insert tag</button>
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+
+        <!-- CANVAS PANEL -->
+        <section id="panelPreview" class="rd-panel" aria-label="Notebook pages">
+            <div class="rd-panel-header rd-canvas-bar">
+                <div class="rd-panel-head-top"><span class="rd-head-end"><button type="button" class="rd-btn rd-btn--ghost rd-btn--sm rd-btn--icon rd-panel-toggle rd-panel-toggle--open" data-panel-toggle="editor" data-panel-toggle-kind="open" aria-label="Expand markup panel" aria-expanded="false" aria-controls="panelEditor" data-tip="Expand markup panel (Ctrl/⌘+Alt+[)" data-tip-align="start" hidden><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-panel-left-open"/></svg></button><span class="rd-eyebrow">02 · Preview</span></span><button type="button" class="rd-btn rd-btn--ghost rd-btn--sm rd-btn--icon rd-panel-toggle rd-panel-toggle--open" data-panel-toggle="controls" data-panel-toggle-kind="open" aria-label="Expand style panel" aria-expanded="false" aria-controls="panelControls" data-tip="Expand style panel (Ctrl/⌘+Alt+])" data-tip-align="end" hidden><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-panel-right-open"/></svg></button></div>
+                <div class="rd-panel-head-main">
+                <h2 class="rd-panel-title">Canvas</h2>
+                <div class="rd-toolrow" style="gap:var(--sp-2);flex-wrap:wrap;justify-content:flex-end">
+                    <div class="rd-segment" role="group" aria-label="Zoom">
+                        <button type="button" data-action="zoom" data-arg="-0.1" aria-label="Zoom out"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-minus"/></svg></button>
+                        <button type="button" data-action="zoom" data-arg="reset" id="zoomLabel" class="mono" aria-label="Reset zoom to 100%">100%</button>
+                        <button type="button" data-action="zoom" data-arg="0.1" aria-label="Zoom in"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-plus"/></svg></button>
+                        <button type="button" data-action="zoomFit" aria-label="Fit page to width" data-tip="Fit to width"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-scan"/></svg></button>
+                    </div>
+                    <button type="button" class="rd-btn rd-btn--icon" data-action="expandCanvas" aria-label="Expand canvas" data-tip="Expand canvas (Ctrl/⌘ E)"><svg class="rd-icon" aria-hidden="true"><use href="#i-maximize-2"/></svg></button>
+                    <button type="button" class="rd-btn rd-btn--icon" data-action="reseed" aria-label="Re-roll random variation" data-tip="New random variation" data-tip-align="end"><svg class="rd-icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+                </div>
+                </div>
+            </div>
+
+            <div class="rd-canvas-area">
+                <div class="rd-canvas-stage">
+                    <div id="pagesContainer">
+                        <canvas id="notebookCanvas" width="820" height="1100" class="notebook-page-canvas" style="max-width:680px" role="img" aria-label="Rendered notebook page"></canvas>
+                    </div>
+                </div>
+                <div id="inspectorLegend" class="hidden rd-legend" role="status">
+                    <div class="rd-legend-chip">
+                        <svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-circle-check"/></svg>
+                        <span><strong>Inspector on</strong> · every glyph shows its unique warp, slant and scale</span>
+                        <button type="button" class="rd-btn rd-btn--sm rd-btn--ghost" data-action="inspect">Hide</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STYLE PANEL -->
+        <section id="panelControls" class="rd-panel is-lav mobile-hidden" aria-label="Style controls">
+            <div class="rd-panel-header">
+                <div class="rd-panel-head-top"><span class="rd-head-end"><button type="button" class="rd-btn rd-btn--ghost rd-btn--sm rd-btn--icon rd-panel-toggle rd-panel-toggle--close" data-panel-toggle="controls" data-panel-toggle-kind="close" aria-label="Collapse style panel" aria-expanded="true" aria-controls="panelControls" data-tip="Collapse style panel (Ctrl/⌘+Alt+])" data-tip-align="start"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-panel-right-close"/></svg></button><span class="rd-eyebrow">03 · Tune</span></span></div>
+                <div class="rd-panel-head-main">
+                <h2 class="rd-panel-title">Style</h2>
+                <button type="button" class="rd-btn rd-btn--sm rd-btn--ghost" data-action="resetAll" data-tip="Reset every style control" data-tip-align="end"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg><span>Reset all</span></button>
+                </div>
+            </div>
+
+            <div class="rd-panel-body">
+                <!-- Style presets -->
+                <div class="rd-stack" style="gap:var(--sp-2)">
+                    <span class="rd-label" id="stylePresetLabel">Style preset</span>
+                    <div id="stylePresetBar" class="rd-chip-row" role="group" aria-labelledby="stylePresetLabel">
+                        <button type="button" data-action="stylePreset" data-arg="classic_blue" title="Classic Blue: natural blue ballpoint on ruled paper" aria-pressed="false" class="rd-chip style-preset-btn" style="--dot:#1b3b8c"><span class="rd-chip-dot"></span>Classic Blue</button>
+                        <button type="button" data-action="stylePreset" data-arg="engineering_grid" title="Engineering Grid: neat navy notes on quad paper" aria-pressed="false" class="rd-chip style-preset-btn" style="--dot:#4a6fd0"><span class="rd-chip-dot"></span>Engineering</button>
+                        <button type="button" data-action="stylePreset" data-arg="pencil_draft" title="Pencil Draft: loose graphite study notes" aria-pressed="false" class="rd-chip style-preset-btn" style="--dot:#8a8f96"><span class="rd-chip-dot"></span>Pencil Draft</button>
+                        <button type="button" data-action="stylePreset" data-arg="cornell_focus" title="Cornell Focus: black gel on Cornell paper" aria-pressed="false" class="rd-chip style-preset-btn" style="--dot:#1e2024"><span class="rd-chip-dot"></span>Cornell</button>
+                        <button type="button" data-action="stylePreset" data-arg="red_pen_notes" title="Red Pen: high-contrast block print for corrections" aria-pressed="false" class="rd-chip style-preset-btn" style="--dot:#c0394b"><span class="rd-chip-dot"></span>Red Pen</button>
+                        <button type="button" data-action="stylePreset" data-arg="clean_print" title="Clean Print: minimal, highly legible notes" aria-pressed="false" class="rd-chip style-preset-btn" style="--dot:#d8d8d8"><span class="rd-chip-dot"></span>Clean Print</button>
+                    </div>
+                    <div class="rd-row" style="justify-content:space-between;align-items:flex-start">
+                        <p id="stylePresetHint" class="rd-hint">Choose a starting look, then fine-tune below.</p>
+                        <button type="button" class="rd-btn rd-btn--sm rd-btn--ghost" data-action="stylePresetReset" style="flex:none">Reset preset</button>
+                    </div>
+                </div>
+
+                <!-- 01 Hand & Ink -->
+                <details class="rd-accordion" data-section="hand">
+                    <summary class="rd-accordion-summary">
+                        <span class="rd-num">01</span>
+                        <span class="rd-accordion-title">Hand &amp; Ink</span>
+                        <svg class="rd-icon rd-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="rd-accordion-body">
+                        <div class="rd-control">
+                            <label class="rd-label" for="fontArchetype" style="margin-bottom:4px">Base hand</label>
+                            <select id="fontArchetype" class="rd-select">
+                                <option value="Caveat">Fast Cursive-Print Hybrid (Caveat)</option>
+                                <option value="Kalam">Ballpoint Engineering Notes (Kalam)</option>
+                                <option value="Indie Flower">Rounded Looped Student Script</option>
+                                <option value="Patrick Hand">Neat Architectural Block Print</option>
+                                <option value="Shadows Into Light">QuickSlant Lecture Jottings</option>
+                            </select>
+                        </div>
+                        <div class="rd-control">
+                            <span class="rd-label" id="inkLabel" style="margin-bottom:4px">Pen ink</span>
+                            <div class="rd-swatch-row" role="group" aria-labelledby="inkLabel">
+                                <button type="button" data-action="ink" data-arg="ballpoint_blue" id="ink_ballpoint_blue" class="rd-swatch ink-btn ring-2 ring-indigo-400 is-active" aria-pressed="true" aria-label="Blue ballpoint ink" style="--ink:#1a3b8b">Blue Bic</button>
+                                <button type="button" data-action="ink" data-arg="gel_navy" id="ink_gel_navy" class="rd-swatch ink-btn" aria-pressed="false" aria-label="Dark navy gel ink" style="--ink:#0f1e45">Dark Gel</button>
+                                <button type="button" data-action="ink" data-arg="pilot_black" id="ink_pilot_black" class="rd-swatch ink-btn" aria-pressed="false" aria-label="Black gel ink" style="--ink:#1e2024">Black Gel</button>
+                                <button type="button" data-action="ink" data-arg="graphite" id="ink_graphite" class="rd-swatch ink-btn" aria-pressed="false" aria-label="2B graphite pencil" style="--ink:#4a4e54">2B Pencil</button>
+                                <button type="button" data-action="ink" data-arg="crimson" id="ink_crimson" class="rd-swatch ink-btn" aria-pressed="false" aria-label="Red pen ink" style="--ink:#8f1d2c">Red Pen</button>
+                            </div>
+                        </div>
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="slantAngle">Natural slant</label><span id="val_slantAngle" class="rd-value">-4°</span></div>
+                            <input type="range" class="rd-range" id="slantAngle" min="-18" max="15" step="1" value="-4" style="--p:42.4%">
+                        </div>
+                        <label class="rd-switch-row" for="enableLigatures"><span>Cursive entry/exit ligatures</span><input type="checkbox" class="rd-switch" id="enableLigatures" role="switch" checked></label>
+                    </div>
+                </details>
+
+                <!-- 02 Stroke Physics -->
+                <details class="rd-accordion" data-section="physics">
+                    <summary class="rd-accordion-summary">
+                        <span class="rd-num">02</span>
+                        <span class="rd-accordion-title">Stroke Physics</span>
+                        <svg class="rd-icon rd-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="rd-accordion-body">
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="glyphWarp">Sub-glyph elastic warp</label><span id="val_glyphWarp" class="rd-value">0.65</span></div>
+                            <input type="range" class="rd-range" id="glyphWarp" min="0" max="1.2" step="0.05" value="0.65" style="--p:54.2%">
+                        </div>
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="baselineDrift">Baseline drift &amp; fatigue</label><span id="val_baselineDrift" class="rd-value">0.45</span></div>
+                            <input type="range" class="rd-range" id="baselineDrift" min="0" max="1.2" step="0.05" value="0.45" style="--p:37.5%">
+                        </div>
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="pressureVar">Pen pressure &amp; velocity</label><span id="val_pressureVar" class="rd-value">0.55</span></div>
+                            <input type="range" class="rd-range" id="pressureVar" min="0" max="1.0" step="0.05" value="0.55" style="--p:55%">
+                        </div>
+                    </div>
+                </details>
+
+                <!-- 03 Diagrams -->
+                <details class="rd-accordion" data-section="diagram">
+                    <summary class="rd-accordion-summary">
+                        <span class="rd-num">03</span>
+                        <span class="rd-accordion-title">Diagrams</span>
+                        <svg class="rd-icon rd-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="rd-accordion-body">
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="diagRoughness">Hand tremor (roughness)</label><span id="val_diagRoughness" class="rd-value">0.55</span></div>
+                            <input type="range" class="rd-range" id="diagRoughness" min="0.0" max="2.2" step="0.05" value="0.55" style="--p:25%">
+                        </div>
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="diagBowing">Stroke bowing &amp; overshoot</label><span id="val_diagBowing" class="rd-value">0.60</span></div>
+                            <input type="range" class="rd-range" id="diagBowing" min="0" max="2.5" step="0.05" value="0.60" style="--p:24%">
+                        </div>
+                        <label class="rd-switch-row" for="singlePassStroke"><span>Crisp single-pass pen</span><input type="checkbox" class="rd-switch" id="singlePassStroke" role="switch" checked></label>
+                    </div>
+                </details>
+
+                <!-- 04 Paper & Scan -->
+                <details class="rd-accordion" data-section="paper">
+                    <summary class="rd-accordion-summary">
+                        <span class="rd-num">04</span>
+                        <span class="rd-accordion-title">Paper &amp; Scan</span>
+                        <svg class="rd-icon rd-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg>
+                    </summary>
+                    <div class="rd-accordion-body">
+                        <div class="rd-control">
+                            <label class="rd-label" for="paperStyle" style="margin-bottom:4px">Ruling style</label>
+                            <select id="paperStyle" class="rd-select">
+                                <option value="ruled_margin">College Ruled Notebook + Red Margin</option>
+                                <option value="engineering_grid">5mm Engineering Quad Grid Pad</option>
+                                <option value="cornell">Cornell Note-Taking System</option>
+                                <option value="blank_a4">Unruled Heavy Bond A4 Sheet</option>
+                            </select>
+                        </div>
+                        <div class="rd-control">
+                            <label class="rd-label" for="pagePreset" style="margin-bottom:4px">Canvas size / cheat-sheet mode</label>
+                            <select id="pagePreset" class="rd-select">
+                                <option value="a4">A4 Notebook (1 Column)</option>
+                                <option value="a4-2col">A4 Cheat Sheet (2 Columns)</option>
+                                <option value="a3-landscape">A3 Landscape Chart (3 Columns)</option>
+                                <option value="chart-xl">Mega Wall Chart XL (4 Columns)</option>
+                            </select>
+                        </div>
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="camShadow">Phone shadow &amp; vignette</label><span id="val_camShadow" class="rd-value">0.35</span></div>
+                            <input type="range" class="rd-range" id="camShadow" min="0" max="0.9" step="0.05" value="0.35" style="--p:38.9%">
+                        </div>
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="paperGrain">Paper fibre grain</label><span id="val_paperGrain" class="rd-value">0.40</span></div>
+                            <input type="range" class="rd-range" id="paperGrain" min="0" max="1.0" step="0.05" value="0.40" style="--p:40%">
+                        </div>
+                        <div class="rd-control">
+                            <div class="rd-control-head"><label class="rd-label" for="pageTilt">Spine curvature &amp; tilt</label><span id="val_pageTilt" class="rd-value">0.30</span></div>
+                            <input type="range" class="rd-range" id="pageTilt" min="0" max="1.0" step="0.05" value="0.30" style="--p:30%">
+                        </div>
+                    </div>
+                </details>
+            </div>
+        </section>
+    </main>
+
+    <footer id="statusBar" class="rd-statusbar" role="contentinfo">
+        <span><span class="rd-dot" aria-hidden="true"></span><span id="charStats">0 glyphs • 1 page</span></span>
+        <span id="wordStats" class="mobile-hidden">0 words</span>
+        <span id="pageCountBadge">1 Page</span>
+        <span id="renderTimer" class="mobile-hidden">0ms</span>
+        <span class="rd-status-end"><span id="statusZoom" class="mobile-hidden">100%</span></span>
+        <span id="saveStatus" aria-live="polite">Ready</span>
+    </footer>
+
+    </div>
+
+    <div id="toastRegion" class="rd-toast-region" aria-live="polite" aria-atomic="false"></div>
+
+    <!-- Keyboard shortcuts -->
+    <div id="shortcutsModal" class="rd-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+        <div class="rd-modal-card">
+            <div class="rd-modal-header">
+                <div class="rd-modal-head">
+                    <span class="rd-eyebrow">Reference</span>
+                    <h2 class="rd-modal-title" id="shortcutsTitle">Keyboard shortcuts</h2>
+                    <p class="rd-modal-subtitle">Work faster without leaving the keyboard.</p>
+                </div>
+                <button type="button" class="rd-btn rd-btn--ghost rd-btn--icon" data-action="closeShortcuts" aria-label="Close shortcuts"><svg class="rd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="rd-modal-body">
+                <dl class="rd-shortcuts">
+                    <div><dt>Export PDF</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">S</kbd></dd></div>
+                    <div><dt>Export PNG</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">Shift</kbd><kbd class="rd-kbd">S</kbd></dd></div>
+                    <div><dt>Insert block</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">K</kbd></dd></div>
+                    <div><dt>Expand canvas</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">E</kbd></dd></div>
+                    <div><dt>Re-render / re-roll</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">Enter</kbd></dd></div>
+                    <div><dt>Zoom in</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">=</kbd></dd></div>
+                    <div><dt>Zoom out</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">−</kbd></dd></div>
+                    <div><dt>Reset zoom</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">0</kbd></dd></div>
+                    <div><dt>Light / dark theme</dt><dd><kbd class="rd-kbd">Shift</kbd><kbd class="rd-kbd">T</kbd></dd></div>
+                    <div><dt>Toggle markup panel</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">Alt</kbd><kbd class="rd-kbd">[</kbd></dd></div>
+                    <div><dt>Toggle style panel</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">Alt</kbd><kbd class="rd-kbd">]</kbd></dd></div>
+                    <div><dt>Show shortcuts</dt><dd><kbd class="rd-kbd">?</kbd></dd></div>
+                    <div><dt>Close dialog / menu</dt><dd><kbd class="rd-kbd">Esc</kbd></dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <!-- Universal Insert Palette Modal -->
+    <div id="insertPaletteModal" class="rd-modal hidden" role="dialog" aria-modal="true" aria-labelledby="insertPaletteTitle">
+        <div class="rd-modal-card rd-modal-card--lg insert-palette-card-shell">
+            <div class="rd-modal-header">
+                <div class="rd-modal-head">
+                    <span class="rd-eyebrow">40+ blocks</span>
+                    <h2 class="rd-modal-title" id="insertPaletteTitle">Insert diagram / block</h2>
+                    <p class="rd-modal-subtitle">Search every engine: sketch layouts, CS systems, chemistry, discrete math, physics, 3D, page modes.</p>
+                </div>
+                <button type="button" class="rd-btn rd-btn--ghost rd-btn--icon" data-action="closeInsertPalette" aria-label="Close insert palette"><svg class="rd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="insert-palette-toolbar">
+                <label for="insertPaletteSearch" class="sr-only">Search presets</label>
+                <input id="insertPaletteSearch" type="search" class="rd-field" placeholder="Search presets, e.g. B-tree, Venn, surface, Riemann…" autocomplete="off">
+                <div id="insertPaletteCategories" class="insert-palette-categories"></div>
+            </div>
+            <div id="insertPaletteGrid" class="insert-palette-grid"></div>
+        </div>
+    </div>
+
+    <!-- Expanded Canvas Viewer -->
+    <div id="canvasExpandModal" class="rd-modal rd-modal--full hidden" role="dialog" aria-modal="true" aria-labelledby="expandTitle">
+        <div class="rd-modal-card">
+            <div class="rd-modal-header rd-modal-header--bar">
+                <div class="rd-modal-head">
+                    <span class="rd-eyebrow rd-hide-sm">Full view</span>
+                    <h2 class="rd-modal-title" id="expandTitle">Expanded canvas</h2>
+                    <div id="expandedPageCount" class="rd-modal-subtitle">1 page</div>
+                </div>
+                <div class="rd-toolrow">
+                    <button type="button" class="rd-btn rd-btn--sm rd-btn--primary" data-action="exportPdf"><svg class="rd-icon" aria-hidden="true"><use href="#i-file-down"/></svg><span>PDF</span></button>
+                    <button type="button" class="rd-btn rd-btn--sm" data-action="closeExpandCanvas"><svg class="rd-icon" aria-hidden="true"><use href="#i-x"/></svg><span>Close</span><kbd class="rd-kbd">Esc</kbd></button>
+                </div>
+            </div>
+            <div id="expandedCanvasStack" class="expanded-canvas-stack"></div>
+        </div>
+    </div>
+
+    <!-- Image Tracer Modal -->
+    <div id="vlmModal" class="rd-modal hidden" role="dialog" aria-modal="true" aria-labelledby="vlmTitle">
+        <div class="rd-modal-card rd-modal-card--lg">
+            <div class="rd-modal-header">
+                <div class="rd-modal-head">
+                    <span class="rd-eyebrow">Offline</span>
+                    <h2 class="rd-modal-title" id="vlmTitle">Image Tracer</h2>
+                    <p class="rd-modal-subtitle">Turns a drawing or photo into pen strokes. Nothing leaves your device.</p>
+                </div>
+                <button type="button" class="rd-btn rd-btn--ghost rd-btn--icon" data-action="modal" data-arg="vlmModal" aria-label="Close image tracer"><svg class="rd-icon" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+            <div class="rd-modal-body">
+                <div class="tracer-grid">
+                    <div class="rd-stack tracer-main">
+                        <label for="vlmImageInput" id="vlmDrop" class="rd-upload">
+                            <span class="rd-upload-icon"><svg class="rd-icon" aria-hidden="true"><use href="#i-upload-cloud"/></svg></span>
+                            <span style="font-weight:600;font-size:var(--fs-sm)">Drop an image here, choose a file, or paste</span>
+                            <span class="rd-hint">PNG, JPG, WebP or GIF. Press Ctrl/Cmd+V to paste from the clipboard.</span>
+                            <input type="file" id="vlmImageInput" class="sr-only" accept="image/*">
+                        </label>
+                        <div class="tracer-preview-wrap">
+                            <canvas id="vlmPreview" class="tracer-preview" width="640" height="420" role="img" aria-label="Preview of the traced strokes"></canvas>
+                            <p id="vlmEmpty" class="rd-hint tracer-empty">The traced preview appears here.</p>
+                        </div>
+                        <div id="vlmProgress" class="hidden rd-notice" role="status">
+                            <span style="display:inline-flex;align-items:center;gap:8px"><svg class="rd-icon rd-icon--sm rd-spin" aria-hidden="true"><use href="#i-loader-2"/></svg><span id="vlmProgressText">Working...</span></span>
+                        </div>
+                        <p id="vlmStats" class="rd-hint" role="status" aria-live="polite"></p>
+                    </div>
+                    <div class="rd-stack tracer-controls">
+                        <div>
+                            <label class="rd-label" for="vlmMode">Mode</label>
+                            <select id="vlmMode" class="rd-select">
+                                <option value="auto">Auto-detect</option>
+                                <option value="line">Line art (pen centerlines)</option>
+                                <option value="photo">Photo (edges)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <div class="rd-switch-row"><label class="rd-label" for="vlmDetail">Detail</label><span class="rd-value" id="vlmDetailVal">50</span></div>
+                            <input type="range" id="vlmDetail" class="rd-range" min="0" max="100" value="50">
+                        </div>
+                        <div>
+                            <div class="rd-switch-row"><label class="rd-label" for="vlmSmooth">Stroke smoothing</label><span class="rd-value" id="vlmSmoothVal">50</span></div>
+                            <input type="range" id="vlmSmooth" class="rd-range" min="0" max="100" value="50">
+                        </div>
+                        <div>
+                            <div class="rd-switch-row"><label class="rd-label" for="vlmMinLen">Minimum stroke length</label><span class="rd-value" id="vlmMinLenVal">10</span></div>
+                            <input type="range" id="vlmMinLen" class="rd-range" min="2" max="60" value="10">
+                        </div>
+                        <label class="rd-switch-row" for="vlmInvert"><span>Invert (light ink on dark)</span><input type="checkbox" id="vlmInvert" class="rd-switch" role="switch"></label>
+                        <label class="rd-switch-row" for="vlmFill"><span>Hatch fill dark areas</span><input type="checkbox" id="vlmFill" class="rd-switch" role="switch"></label>
+                        <p class="rd-hint">Best on line art and handwriting, including uneven phone photos of paper. Photos use edge outlines; shading is simplified.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="rd-modal-footer">
+                <button type="button" class="rd-btn" id="vlmCancel" data-action="modal" data-arg="vlmModal">Cancel</button>
+                <button type="button" class="rd-btn rd-btn--primary" id="vlmInsert" disabled>Insert into note</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+</body>
+</html>

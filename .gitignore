@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+_site/
+*.log
+
+# OS and local environment
+.DS_Store
+.env
+.env.*
+.claude/
+
+# Private notes written by an MCP agent. Public notes stay in notes/*.md and
+# are indexed by the tracked notes/index.json.
+notes/private/
+
+# Personal study material and exports; never part of the app.
+*.pdf
+*.ipynb
+*.zip

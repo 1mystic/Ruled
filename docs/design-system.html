@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ruled Design System</title>
+<meta name="theme-color" content="#121212">
+<link rel="icon" type="image/svg+xml" href="../assets/brand/ruled-mark.svg">
+<link rel="stylesheet" href="../assets/styles/fonts.css">
+<link rel="stylesheet" href="../assets/styles/design-system.css">
+<style>
+  /* style-guide chrome only; the system itself lives in design-system.css */
+  html, body { height: auto; overflow: auto; }
+  .g-wrap { max-width: 1080px; margin: 0 auto; padding: var(--sp-12) var(--sp-5) 64px; display: flex; flex-direction: column; gap: 56px; }
+  .g-title { font-size: clamp(36px, 7vw, 64px); line-height: 1; font-weight: 900; letter-spacing: -0.045em; }
+  .g-sec { display: flex; flex-direction: column; gap: var(--sp-4); align-items: flex-start; }
+  .g-sec > * { max-width: 100%; }
+  .g-sec > h2 { font-size: 32px; line-height: 1.05; font-weight: 800; letter-spacing: -0.04em; }
+  .g-sec > .g-demo, .g-sec > .g-cols, .g-sec > .g-grid, .g-sec > .g-base { width: 100%; }
+  .g-base { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--sp-4); }
+  .g-big { min-height: 150px; gap: var(--sp-3); border-radius: var(--radius); padding: var(--sp-5); display: flex; flex-direction: column; justify-content: space-between; border: 1.5px dashed var(--border-dashed); }
+  .g-big b { font-size: 48px; line-height: 1; font-weight: 900; letter-spacing: -0.045em; }
+  .g-big span { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .08em; text-transform: uppercase; }
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-3); }
+  .g-chip { border: 1px solid var(--border-strong); border-radius: var(--radius); overflow: hidden; }
+  .g-chip i { display: block; height: 56px; border-bottom: 1px solid var(--border-strong); }
+  .g-chip div { padding: var(--sp-2) var(--sp-3); font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); line-height: 1.5; }
+  .g-chip b { display: block; color: var(--text-1); font-family: var(--font-sans); font-size: var(--fs-xs); }
+  .g-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); }
+  .g-demo { padding: var(--sp-6); border: var(--dash); border-radius: var(--radius); display: flex; flex-direction: column; gap: var(--sp-4); }
+  .g-demo > .g-label { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); }
+  .g-space { display: flex; align-items: center; gap: var(--sp-3); font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); }
+  .g-space i { display: block; height: 12px; background: var(--fg); border-radius: 2px; }
+  .g-box { width: 96px; height: 64px; border: 1px solid var(--border-strong); display: grid; place-items: center; font-family: var(--font-mono); font-size: var(--fs-2xs); color: var(--text-2); border-radius: var(--radius); }
+  .g-menu-demo { min-height: 250px; }
+  .g-menu-demo .rd-menu-list { position: absolute; }
+  .g-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--sp-4); }
+  .g-motion { display: flex; flex-direction: column; gap: 4px; }
+  .g-motion i { display: block; height: 8px; width: 20%; border-radius: 2px; background: var(--accent); transition: width var(--d) var(--ease-out); }
+  .g-motion:hover i { width: 100%; }
+</style>
+</head>
+<body>
+<!-- Icon sprite: paths from Lucide (https://lucide.dev), ISC licence. Use: <svg class="rd-icon" aria-hidden="true"><use href="#i-name"/></svg> -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-maximize-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/></symbol>
+  <symbol id="i-scan-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="1"/><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="i-file-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-image-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 5h6"/><path d="M19 2v6"/><path d="M21 11.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7.5"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/><circle cx="9" cy="9" r="2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
+  <symbol id="i-upload-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+  <symbol id="i-printer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></symbol>
+  <symbol id="i-book-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></symbol>
+  <symbol id="i-layout-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></symbol>
+  <symbol id="i-layout-template" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="7" x="3" y="3" rx="1"/><rect width="9" height="7" x="3" y="14" rx="1"/><rect width="5" height="7" x="16" y="14" rx="1"/></symbol>
+  <symbol id="i-folder-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-circle-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-loader-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></symbol>
+</svg>
+<div class="g-wrap">
+
+<header class="g-sec">
+  <div class="g-row"><span class="rd-eyebrow">Design system</span><span class="rd-marker rd-marker--circle" aria-hidden="true"></span></div>
+  <h1 class="g-title">Ruled UI kit</h1>
+  <button type="button" class="rd-btn rd-btn--sm" id="g-theme" aria-pressed="false" style="margin-bottom:var(--sp-3)">Preview light theme</button>
+  <p class="rd-text-2" style="max-width:62ch">Two colours and one accent. One stylesheet, <code class="mono">assets/styles/design-system.css</code>. Tokens first, then components in the <code class="mono">.rd-*</code> namespace. State is expressed with <code class="mono">.is-active</code>, <code class="mono">[aria-pressed]</code> and <code class="mono">[data-tone]</code>. Rules are in <code class="mono">docs/DESIGN-SYSTEM.md</code>.</p>
+</header>
+
+<section class="g-sec"><h2>Ink, paper, margin</h2>
+  <p class="rd-text-2" style="max-width:62ch">Two base tokens carry the whole interface; every grey is a <code class="mono">color-mix</code> of them. The dark theme puts ink behind paper, the light theme swaps the roles. One flat accent, margin terracotta, marks the primary action and the active state.</p>
+  <div class="g-base">
+    <div class="g-big" style="background:var(--ink);color:var(--paper)"><b>Ink</b><span>--ink · #121212</span></div>
+    <div class="g-big" style="background:var(--paper);color:var(--ink)"><b>Paper</b><span>--paper · #f2f0ea</span></div>
+    <div class="g-big" style="background:var(--terracotta);color:var(--ink);border-color:var(--terracotta)"><b>Margin · dark</b><span>--terracotta · #dc8d74 · 7.2:1</span></div>
+    <div class="g-big" style="background:var(--terracotta-deep);color:var(--paper);border-color:var(--terracotta-deep)"><b>Margin · light</b><span>--terracotta-deep · #833721 · 7.3:1</span></div>
+  </div>
+  <h2 style="margin-top:var(--sp-6)">Derived greys</h2>
+  <div class="g-grid" id="g-colors"></div>
+</section>
+
+<section class="g-sec"><h2>Type scale</h2>
+  <div class="g-demo">
+    <div style="font-size:var(--fs-2xl);line-height:var(--lh-2xl);font-weight:900;letter-spacing:-.045em">48 · Display — Rule the notes</div>
+    <div style="font-size:var(--fs-lg);line-height:var(--lh-lg);font-weight:800;letter-spacing:-.03em">20 · Heading L — Rule the notes</div>
+    <div style="font-size:var(--fs-md);line-height:var(--lh-md);font-weight:600">15 · Title — Rule the notes</div>
+    <div style="font-size:var(--fs-base);line-height:var(--lh-base)">13 · Body — Write prose, equations and diagram blocks and compile them to handwriting.</div>
+    <div style="font-size:var(--fs-sm);line-height:var(--lh-sm);color:var(--text-2)">12 · Small — control labels and menu items</div>
+    <div style="font-size:var(--fs-xs);line-height:var(--lh-xs);color:var(--text-3)">11 · Caption — hints and helper text</div>
+    <div class="mono" style="font-size:var(--fs-2xs);line-height:var(--lh-2xs);letter-spacing:.08em;text-transform:uppercase;color:var(--text-3)">10 · Mono meta — eyebrows, badges, status</div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Spacing, radius, depth, motion</h2>
+  <div class="g-cols">
+    <div class="g-demo"><span class="g-label">Spacing (4px scale)</span>
+      <div class="g-space"><i style="width:4px"></i>--sp-1 · 4</div><div class="g-space"><i style="width:8px"></i>--sp-2 · 8</div>
+      <div class="g-space"><i style="width:12px"></i>--sp-3 · 12</div><div class="g-space"><i style="width:16px"></i>--sp-4 · 16</div>
+      <div class="g-space"><i style="width:20px"></i>--sp-5 · 20</div><div class="g-space"><i style="width:24px"></i>--sp-6 · 24</div>
+      <div class="g-space"><i style="width:32px"></i>--sp-8 · 32</div><div class="g-space"><i style="width:40px"></i>--sp-10 · 40</div>
+      <div class="g-space"><i style="width:48px"></i>--sp-12 · 48</div>
+    </div>
+    <div class="g-demo"><span class="g-label">Radius</span>
+      <div class="g-row">
+        <div class="g-box">--radius 10</div><div class="g-box" style="border-radius:50%;width:64px">circle</div>
+      </div>
+      <p class="rd-hint">One radius for every rectangle. Circles only for switches, swatches and dots.</p>
+      <span class="g-label">Depth</span>
+      <div class="g-row"><div class="g-box" style="background:#fff;color:#333;border-radius:2px;box-shadow:var(--shadow-paper)">paper page</div></div>
+      <p class="rd-hint">No shadows in the UI. Only the notebook page canvas gets an outline.</p>
+    </div>
+    <div class="g-demo"><span class="g-label">Motion (hover the bars)</span>
+      <div class="g-space" style="flex-direction:column;align-items:stretch;gap:var(--sp-3)">
+        <div class="g-motion" style="--d:var(--dur-1)"><span>--dur-1 · 90ms</span><i></i></div>
+        <div class="g-motion" style="--d:var(--dur-2)"><span>--dur-2 · 160ms</span><i></i></div>
+        <div class="g-motion" style="--d:var(--dur-3)"><span>--dur-3 · 260ms</span><i></i></div>
+      </div>
+      <p class="rd-hint">Easings: <code class="mono">--ease-out</code> (enter, hover), <code class="mono">--ease-in</code> (exit), <code class="mono">--ease-io</code> (expand/collapse). All motion is disabled under <code class="mono">prefers-reduced-motion</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Buttons</h2>
+  <div class="g-demo">
+    <div class="g-row">
+      <button class="rd-btn rd-btn--primary"><svg class="rd-icon" aria-hidden="true"><use href="#i-file-down"/></svg>Export PDF</button>
+      <button class="rd-btn">Default</button>
+      <button class="rd-btn rd-btn--tint"><svg class="rd-icon" aria-hidden="true"><use href="#i-layout-grid"/></svg>Tint</button>
+      <button class="rd-btn rd-btn--ghost">Ghost</button>
+      <button class="rd-btn rd-btn--ghost is-active" aria-pressed="true"><svg class="rd-icon" aria-hidden="true"><use href="#i-scan-eye"/></svg>Active</button>
+      <button class="rd-btn" disabled>Disabled</button>
+    </div>
+    <div class="g-row">
+      <button class="rd-btn rd-btn--icon" aria-label="Refresh" data-tip="Icon button + tooltip"><svg class="rd-icon" aria-hidden="true"><use href="#i-refresh-cw"/></svg></button>
+      <button class="rd-btn rd-btn--sm">Small</button>
+      <button class="rd-btn rd-btn--sm rd-btn--icon" aria-label="Close"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <div class="rd-btn-group"><button class="rd-btn rd-btn--primary">Export PDF</button><button class="rd-btn rd-btn--primary rd-btn--icon" aria-label="More"><svg class="rd-icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button></div>
+      <div class="rd-segment" role="group" aria-label="Zoom"><button aria-label="Zoom out"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-minus"/></svg></button><button class="mono">100%</button><button aria-label="Zoom in"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-plus"/></svg></button><button aria-label="Fit"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-scan"/></svg></button></div>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Eyebrows, markers, badges, chips, swatches, kbd</h2>
+  <div class="g-demo">
+    <div class="g-row">
+      <span class="rd-eyebrow">01 · Write</span><span class="rd-marker rd-marker--circle"></span>
+      <span class="rd-eyebrow">02 · Preview</span><span class="rd-marker rd-marker--diamond"></span>
+      <span class="rd-eyebrow">Square</span><span class="rd-marker rd-marker--square"></span>
+      <span class="rd-eyebrow">03 · Tune</span><span class="rd-marker rd-marker--triangle"></span>
+      <span class="rd-eyebrow rd-eyebrow--solid">2026</span><span class="rd-num">01</span>
+    </div>
+    <div class="g-row">
+      <span class="rd-badge">Alpha</span><span class="rd-badge">2x HiDPI</span>
+      <span class="rd-kbd">Ctrl</span><span class="rd-kbd">K</span>
+    </div>
+    <div class="rd-chip-row">
+      <button class="rd-chip is-active" aria-pressed="true" style="--dot:#1b3b8c"><span class="rd-chip-dot"></span>Classic Blue</button>
+      <button class="rd-chip" aria-pressed="false" style="--dot:#8a8f96"><span class="rd-chip-dot"></span>Pencil Draft</button>
+      <button class="rd-chip" aria-pressed="false" style="--dot:#c0394b"><span class="rd-chip-dot"></span>Red Pen</button>
+    </div>
+    <div class="rd-swatch-row" style="max-width:380px">
+      <button class="rd-swatch is-active" aria-pressed="true" style="--ink:#1a3b8b">Blue Bic</button>
+      <button class="rd-swatch" aria-pressed="false" style="--ink:#0f1e45">Dark Gel</button>
+      <button class="rd-swatch" aria-pressed="false" style="--ink:#1e2024">Black Gel</button>
+      <button class="rd-swatch" aria-pressed="false" style="--ink:#4a4e54">2B Pencil</button>
+      <button class="rd-swatch" aria-pressed="false" style="--ink:#8f1d2c">Red Pen</button>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Form controls</h2>
+  <div class="g-cols">
+    <div class="g-demo">
+      <div class="rd-control"><label class="rd-label" for="g1">Field</label><input id="g1" class="rd-field" placeholder="Search presets…"></div>
+      <div class="rd-control"><label class="rd-label" for="g2">Select</label><select id="g2" class="rd-select"><option>College Ruled</option><option>Quad grid</option></select></div>
+      <div class="rd-control"><label class="rd-label" for="g3">Textarea</label><textarea id="g3" class="rd-textarea" rows="3">$$ \int_0^1 x\,dx $$</textarea></div>
+    </div>
+    <div class="g-demo">
+      <div class="rd-control"><div class="rd-control-head"><label class="rd-label" for="g4">Range (--p fills the track)</label><span class="rd-value" id="g4v">0.65</span></div><input id="g4" class="rd-range" type="range" min="0" max="1" step="0.05" value="0.65" style="--p:65%"></div>
+      <label class="rd-switch-row" for="g5"><span>Switch</span><input id="g5" class="rd-switch" type="checkbox" role="switch" checked></label>
+      <div class="rd-notice" data-tone="ok">Notice, tone ok <button class="rd-btn rd-btn--sm rd-btn--tint">Action</button></div>
+      <p class="rd-hint">Hint text uses <code class="mono">--text-3</code> (5.3:1 on the page background).</p>
+      <hr class="rd-divider">
+      <div class="g-row"><span class="rd-text-2">Dashed divider above</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Cards, panels, accordion</h2>
+  <div class="g-cols">
+    <div class="rd-card"><span class="rd-eyebrow">Card</span><p class="rd-text-2" style="margin-top:var(--sp-3)">Flat, transparent, 1.5px dashed border, one radius. No glow, no fill.</p></div>
+    <div class="rd-panel"><div class="rd-panel-header" style="position:static"><div class="rd-panel-head-top"><span class="rd-eyebrow">03 · Tune</span><span class="rd-marker rd-marker--triangle"></span></div><div class="rd-panel-head-main"><h3 class="rd-panel-title">Style</h3><button class="rd-btn rd-btn--sm rd-btn--ghost"><svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-rotate-ccw"/></svg>Reset</button></div></div><div class="rd-panel-body"><p class="rd-text-2">Panels have a sticky header and scroll internally.</p></div></div>
+    <div class="g-stack rd-stack">
+      <details class="rd-accordion" open><summary class="rd-accordion-summary"><span class="rd-num">01</span><span class="rd-accordion-title">Open section</span><svg class="rd-icon rd-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="rd-accordion-body"><p class="rd-text-2">Body content.</p></div></details>
+      <details class="rd-accordion"><summary class="rd-accordion-summary"><span class="rd-num">02</span><span class="rd-accordion-title">Closed section</span><svg class="rd-icon rd-accordion-chevron" aria-hidden="true"><use href="#i-chevron-down"/></svg></summary><div class="rd-accordion-body"><p class="rd-text-2">Hidden body.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Menu, toast, dropzone, statusbar</h2>
+  <div class="g-cols">
+    <div class="g-demo g-menu-demo"><span class="g-label">Menu (click to toggle)</span>
+      <div class="rd-menu" id="g-menu"><button class="rd-btn" aria-haspopup="menu" aria-expanded="false" id="g-menu-btn"><svg class="rd-icon" aria-hidden="true"><use href="#i-layout-template"/></svg>Templates<svg class="rd-icon rd-icon--sm" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+        <div class="rd-menu-list" role="menu">
+          <div class="rd-menu-label">Demo notes</div>
+          <button class="rd-menu-item" role="menuitem"><span class="rd-marker rd-marker--square"></span>Spatial Cheat Sheet</button>
+          <button class="rd-menu-item" role="menuitem"><span class="rd-marker rd-marker--circle"></span>Organic Chemistry</button>
+          <div class="rd-menu-sep" role="separator"></div>
+          <button class="rd-menu-item" role="menuitem"><svg class="rd-icon" aria-hidden="true"><use href="#i-printer"/></svg>Print<kbd class="rd-kbd">Ctrl P</kbd></button>
+        </div>
+      </div>
+    </div>
+    <div class="g-demo"><span class="g-label">Toasts</span>
+      <div class="rd-toast" data-tone="ok" style="animation:none">Saved to this browser</div>
+      <div class="rd-toast" data-tone="info" style="animation:none">Link copied</div>
+      <div class="rd-toast" data-tone="error" style="animation:none">Could not export PDF</div>
+    </div>
+    <div class="g-demo"><span class="g-label">Dropzone (.is-dragover)</span>
+      <div class="rd-dropzone is-dragover" style="min-height:120px"><textarea class="rd-textarea" style="min-height:120px" aria-label="Drop demo">Markup…</textarea></div>
+      <span class="g-label">Statusbar</span>
+      <div class="rd-statusbar" style="border:1px solid var(--border);border-radius:var(--radius)"><span><span class="rd-dot"></span>698 glyphs</span><span>2 pages</span><span class="rd-status-end">Ready</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Modal &amp; tooltips</h2>
+  <div class="g-demo">
+    <div class="rd-modal-card" style="position:relative;animation:none;width:min(520px,100%)">
+      <div class="rd-modal-header"><div class="rd-modal-head"><span class="rd-eyebrow">Eyebrow</span><h3 class="rd-modal-title">Modal title</h3><p class="rd-modal-subtitle">Subtitle explains the dialog.</p></div><button class="rd-btn rd-btn--ghost rd-btn--icon" aria-label="Close"><svg class="rd-icon" aria-hidden="true"><use href="#i-x"/></svg></button></div>
+      <div class="rd-modal-body"><p class="rd-text-2">Overlay is a flat ink tint, no blur. Cards animate in with <code class="mono">rd-modal-in</code>.</p>
+        <dl class="rd-shortcuts"><div><dt>Export PDF</dt><dd><kbd class="rd-kbd">Ctrl/⌘</kbd><kbd class="rd-kbd">S</kbd></dd></div></dl></div>
+      <div class="rd-modal-footer"><button class="rd-btn">Cancel</button><button class="rd-btn rd-btn--primary">Confirm</button></div>
+    </div>
+    <div class="g-row"><button class="rd-btn" data-tip="Tooltip below (default)">Hover me</button><button class="rd-btn" data-tip="Tooltip above" data-tip-pos="top">Top</button></div>
+  </div>
+</section>
+
+<section class="g-sec"><h2>Icons (Lucide, ISC)</h2>
+  <div class="g-demo"><div class="g-row" id="g-icons" style="gap:var(--sp-5)"></div></div>
+</section>
+
+</div>
+<script>
+  const colors = [
+    ['--bg','Background'],['--surface-1','Surface 1'],['--surface-2','Surface 2'],['--surface-3','Surface 3'],['--surface-4','Surface 4'],
+    ['--border','Border'],['--border-strong','Border strong'],['--border-dashed','Border dashed'],['--text-1','Text 1'],['--text-2','Text 2'],['--text-3','Text 3'],['--text-4','Text 4 (decor)'],
+    ['--accent','Accent'],['--success','Success (toast)'],['--warn','Warn (notice)'],['--danger','Danger (toast)']];
+  window.gRefresh = () => {
+    const cs = getComputedStyle(document.documentElement);
+    document.getElementById('g-colors').innerHTML = colors.map(([v,n]) =>
+      `<div class="g-chip"><i style="background:var(${v})"></i><div><b>${n}</b>${v}<br>${cs.getPropertyValue(v).trim()}</div></div>`).join('');
+  };
+  window.gRefresh();
+  document.getElementById('g-icons').innerHTML = [...document.querySelectorAll('symbol')].map(s =>
+    `<span class="rd-text-2" style="display:inline-flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--font-mono);font-size:var(--fs-2xs)"><svg class="rd-icon" style="width:20px;height:20px" aria-hidden="true"><use href="#${s.id}"/></svg>${s.id.slice(2)}</span>`).join('');
+  const mb = document.getElementById('g-menu-btn'), m = document.getElementById('g-menu');
+  mb.addEventListener('click', () => { const o = m.classList.toggle('is-open'); mb.setAttribute('aria-expanded', o); });
+  const r = document.getElementById('g4');
+  r.addEventListener('input', () => { r.style.setProperty('--p', (r.value / r.max * 100) + '%'); document.getElementById('g4v').textContent = (+r.value).toFixed(2); });
+</script>
+<script>
+  // Preview both token sets: the light theme reuses every token name.
+  (function () {
+    var b = document.getElementById('g-theme'), root = document.documentElement;
+    b.addEventListener('click', function () {
+      var light = root.getAttribute('data-theme') !== 'light';
+      root.setAttribute('data-theme', light ? 'light' : 'dark');
+      b.setAttribute('aria-pressed', String(light));
+      b.textContent = light ? 'Preview dark theme' : 'Preview light theme';
+      if (window.gRefresh) window.gRefresh();
+    });
+  })();
+</script>
+</body>
+</html>

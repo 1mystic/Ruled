@@ -1,0 +1,79 @@
+name: Deploy Ruled Studio to GitHub Pages
+
+# Free hosting: GitHub Pages serves the static studio straight from the repo.
+# No build step. Pushes to main that touch the site or its tests are verified,
+# then published. README-only changes do not start a run. No schedules.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "manifest.webmanifest"
+      - "sw.js"
+      - "LICENSE"
+      - "package.json"
+      - "assets/**"
+      - "src/**"
+      - "shared/**"
+      - "notes/**"
+      - "skills/**"
+      - "docs/**"
+      - "mcp/**"
+      - "scripts/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Run offline verification suites
+        run: |
+          npm run -s verify
+          npm run -s verify:notes
+
+  deploy:
+    needs: verify
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Assemble site (studio files only)
+        run: |
+          mkdir -p _site
+          cp -r index.html manifest.webmanifest sw.js LICENSE assets src shared notes skills docs _site/
+          # The MCP server, CLI scripts and QA harness are not part of the website.
+          rm -rf _site/notes/private
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: '_site'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
