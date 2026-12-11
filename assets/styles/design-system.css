@@ -242,7 +242,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .rd-brand-sub { font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-3); padding-top: 2px; }
 
 .rd-tabs {
-  position: sticky; top: var(--header-h); z-index: var(--z-header);
+  position: sticky; top: var(--header-h); z-index: calc(var(--z-header) - 1);
   display: flex; background: var(--bg); border-bottom: 1px dashed var(--border-dashed);
 }
 .rd-tab {
@@ -349,7 +349,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
 .rd-stack { display: flex; flex-direction: column; gap: var(--sp-3); }
 .rd-row { display: flex; align-items: center; gap: var(--sp-2); }
 .rd-toolrow { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
-.rd-toolrow > .rd-select { flex: 1; min-width: 0; }
+.rd-toolrow > .rd-select, .rd-toolrow > .rd-dd, .rd-toolrow > .rd-filefield { flex: 1; min-width: 0; }
 
 /* eyebrow pill + geometric markers (category = shape, never colour) */
 .rd-eyebrow {
@@ -427,6 +427,33 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   background-repeat: no-repeat; background-position: right 10px center; background-size: 16px;
 }
 .rd-select option { background: var(--bg); color: var(--text-1); }
+
+/* dropdown (src/ui/select.js): themed button + top-layer listbox */
+.rd-dd { position: relative; display: block; width: 100%; min-width: 0; }
+.rd-dd-btn { display: flex; align-items: center; text-align: left; }
+.rd-dd-btn[aria-expanded="true"] { border-color: var(--ring-color); }
+/* The list wears the header menu's look (.rd-menu-list); its rows are .rd-menu-item. */
+.rd-dd-list {
+  position: fixed; inset: auto; z-index: var(--z-toast); margin: 0; padding: var(--sp-1);
+  flex-direction: column; gap: 1px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg); color: var(--text-1); border: 1px solid var(--border-hover); border-radius: var(--radius);
+}
+.rd-dd-list:not(.is-open) { display: none; }
+.rd-dd-list.is-open { display: flex; animation: rd-dd-in var(--dur-2) var(--ease-out); }
+@keyframes rd-dd-in { from { opacity: 0; transform: translateY(-4px); } }
+.rd-dd-option { flex: none; justify-content: space-between; }
+.rd-dd-option[aria-selected="true"]::after { content: '✓'; flex: none; }
+.rd-dd-option[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+
+/* file field: same look as the dropdown */
+.rd-filefield {
+  display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-width: 0; height: var(--control-h); padding: 0 12px;
+  font-size: var(--fs-sm); color: var(--text-1); background: var(--bg); cursor: pointer;
+  border: 1px solid var(--border-strong); border-radius: var(--radius); transition: border-color var(--dur-2) var(--ease-out);
+}
+.rd-filefield:hover { border-color: var(--border-hover); }
+.rd-filefield:focus-visible { outline: 2px solid var(--ring-color); outline-offset: 1px; border-color: var(--ring-color); }
+.rd-filefield .rd-icon { flex: none; color: var(--text-2); }
 .rd-textarea {
   display: block; resize: none; padding: var(--sp-4); font-family: var(--font-mono);
   font-size: var(--fs-sm); line-height: 1.7; tab-size: 2; background: var(--surface-0);
@@ -593,7 +620,7 @@ h1, h2, h3, h4, p { overflow-wrap: anywhere; }
   font-size: var(--fs-sm); font-weight: 600; text-align: left; color: var(--text-1); border-radius: calc(var(--radius) - 3px); cursor: pointer;
   transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
-.rd-menu-item:hover, .rd-menu-item:focus-visible, .rd-menu-item:focus-within { background: var(--fg); color: var(--bg); outline: none; }
+.rd-menu-item:hover, .rd-menu-item:focus-visible, .rd-menu-item:focus-within, .rd-menu-item.is-active { background: var(--fg); color: var(--bg); outline: none; }
 .rd-menu-item:hover .rd-icon, .rd-menu-item:focus-visible .rd-icon, .rd-menu-item:hover .rd-marker, .rd-menu-item:focus-visible .rd-marker { color: var(--bg); }
 .rd-menu-item:hover .rd-badge { color: var(--bg); border-color: var(--bg); }
 .rd-menu-item .rd-icon { color: var(--text-2); }

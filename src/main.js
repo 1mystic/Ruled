@@ -9,6 +9,7 @@ import { initEvents } from './ui/events.js';
 import { initTheme } from './ui/theme.js';
 import { initPanels } from './ui/panels.js';
 import { initModalFocus } from './ui/modalFocus.js';
+import { initSelects } from './ui/select.js';
 import { applyStylePreset, loadPreset, enableRendering, scheduleRender } from './ui/controls.js';
 import { initNotes } from './ui/notes.js';
 import { captureDefaults, restoreSaved, armAutosave } from './ui/persist.js';
@@ -45,6 +46,7 @@ async function bootRuled() {
     initTheme();
     initPanels();
     initModalFocus();
+    initSelects();
     initEvents();
 
     const docInput = document.getElementById('docInput');

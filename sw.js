@@ -7,7 +7,7 @@
  *  - Non-GET and cross-origin requests are never touched.
  * Bump CACHE_VERSION to invalidate everything.
  */
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const CACHE = `ruled-${CACHE_VERSION}`;
 
 const PRECACHE = [
